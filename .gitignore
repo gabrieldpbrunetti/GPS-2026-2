@@ -39,6 +39,11 @@ out/
 .vite/
 *.tsbuildinfo
 
+# Databases
+*.db
+*.sqlite
+*.sqlite3
+
 # Logs & Environment
 logs
 *.log
