@@ -1,0 +1,2 @@
+-- TotemFlex - Script de Inicialização e Seed para PostgreSQL
+-- Este arquivo será populado com os dados iniciais de demonstração (cardápio, categorias e tema inicial).
