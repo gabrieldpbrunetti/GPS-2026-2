@@ -8,6 +8,14 @@ export async function fetchCategories(): Promise<Category[]> {
   return res.json();
 }
 
+export async function fetchTotemCatalog(): Promise<import("../types/product").TotemCategoryCatalog[]> {
+  const res = await fetch(`${BASE_URL}/totem/catalog`);
+  if (!res.ok) {
+    throw new Error(`Falha na comunicação com o servidor (${res.status}). Verifique a conexão da API.`);
+  }
+  return res.json();
+}
+
 export async function fetchProducts(includeDeleted = false): Promise<Product[]> {
   const res = await fetch(`${BASE_URL}/admin/products?include_deleted=${includeDeleted}`);
   if (!res.ok) throw new Error("Falha ao listar produtos");

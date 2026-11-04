@@ -29,3 +29,22 @@ export interface ProductFormData {
   is_available: boolean;
   category_id?: number;
 }
+
+export interface TotemProduct {
+  id: number;
+  category_id: number;
+  name: string;
+  description: string | null;
+  image_url: string | null;
+  base_price: number | string;
+  is_available: boolean;
+  display_order: number;
+}
+
+export interface TotemCategoryCatalog {
+  id: number;
+  name: string;
+  icon: string | null;
+  display_order: number;
+  products: TotemProduct[];
+}
