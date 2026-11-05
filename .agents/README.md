@@ -17,7 +17,7 @@ Qualquer agente ou desenvolvedor deve consultar estes documentos antes de planej
 | [`specs/01-functional-requirements.md`](./specs/01-functional-requirements.md) | Requisitos funcionais, EAP e escopo IN/OUT. |
 | [`specs/02-domain-and-data-model.md`](./specs/02-domain-and-data-model.md) | Modelo relacional, entidades (PostgreSQL) e regras de integridade. |
 | [`specs/03-api-specifications.md`](./specs/03-api-specifications.md) | Contratos RESTful, endpoints, payloads e ciclo de vida dos pedidos. |
-| [`specs/04-totem-horizontal-ui-ux.md`](./specs/04-totem-horizontal-ui-ux.md) | Especificação detalhada da interface horizontal (Landscape), alvos de toque e fluxo do cliente. |
+| [`specs/04-totem-vertical-ui-ux.md`](./specs/04-totem-vertical-ui-ux.md) | Especificação detalhada da interface vertical (Portrait), alvos de toque e fluxo do quiosque. |
 | [`specs/05-admin-panel-and-kitchen-display.md`](./specs/05-admin-panel-and-kitchen-display.md) | Especificação do painel administrativo, gestão de cardápio e kanban de pedidos. |
 | [`specs/06-quality-and-testing-plan.md`](./specs/06-quality-and-testing-plan.md) | Metas de qualidade, usabilidade, acessibilidade (WCAG), privacidade (LGPD) e testes. |
 | [`guidelines/`](./guidelines/) | Padrões de codificação e regras de engenharia para backend, frontend e agentes. |

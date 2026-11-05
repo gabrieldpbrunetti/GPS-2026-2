@@ -15,9 +15,9 @@
 
 ## 📌 Principais Diretrizes e Decisões Técnicas
 
-1. **Interface do Totem Estritamente Horizontal (Landscape)**:
-   - Todo o fluxo do cliente é otimizado para telas sensíveis ao toque no formato horizontal (Aspect ratio 16:9 / 1080p).
-   - Layout em 3 colunas simultâneas (Categorias na esquerda, Vitrine no centro e Carrinho persistente na direita) com alvos de toque $\ge 48\text{px}$.
+1. **Interface do Totem Vertical (Portrait Kiosk)**:
+   - Todo o fluxo do cliente é otimizado para quiosques sensíveis ao toque no formato vertical (Portrait 9:16 / 1080x1920, padrão McDonald's / Burger King).
+   - Barra superior de categorias com rolagem touch, vitrine vertical em cards de alta ergonomia e alvos de toque $\ge 48\text{px}$.
 2. **Backend em FastAPI (MVC + Services)**:
    - Arquitetura limpa com separação rigorosa de responsabilidades:
      - `Controllers`: Endpoints HTTP e contratos REST.
@@ -78,7 +78,7 @@ Antes de propor alterações ou implementar código, consulte os documentos em [
 - [Requisitos Funcionais e Escopo IN/OUT](./.agents/specs/01-functional-requirements.md)
 - [Modelo de Dados e Entidades](./.agents/specs/02-domain-and-data-model.md)
 - [Especificação de Contratos de API](./.agents/specs/03-api-specifications.md)
-- [Especificação da Interface Horizontal do Totem](./.agents/specs/04-totem-horizontal-ui-ux.md)
+- [Especificação da Interface Vertical do Totem](./.agents/specs/04-totem-vertical-ui-ux.md)
 - [Painel Administrativo e Kanban da Cozinha](./.agents/specs/05-admin-panel-and-kitchen-display.md)
 - [Plano de Qualidade e Critérios de Aceite](./.agents/specs/06-quality-and-testing-plan.md)
 - [Diretrizes Backend FastAPI (MVC + Services)](./.agents/guidelines/backend-fastapi-mvc-guidelines.md)

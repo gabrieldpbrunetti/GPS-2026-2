@@ -80,20 +80,19 @@ Estruturar o backend sob uma arquitetura limpa de 4 camadas:
 
 ---
 
-## ADR-004: Design System Kiosk Horizontal (Landscape Orientation)
+## ADR-004: Design System Kiosk Vertical (Portrait Orientation)
 
-### Status: Aprovado
+### Status: Aprovado (Atualizado)
 ### Contexto
-O usuário especificou: *"Como é um totem, toda a interface tem de ser na horizontal."*
+O layout do totem é concebido como um quiosque físico de autoatendimento vertical (padrão de mercado como McDonald's / Burger King).
 
 ### Decisão
-Toda a interface do cliente (`/totem`) será projetada **estritamente para formato horizontal / paisagem** (Aspect Ratio 16:9 / 16:10, resolução padrão $1920 \times 1080$).
-- **Estrutura de 3 Colunas Horizontais na Tela**:
-  - **Coluna Esquerda (Navegação de Categorias)**: Lista vertical ou barra de ícones grandes para alternar categorias (Hambúrgueres, Bebidas, Sobremesas, Combos).
-  - **Coluna Central (Grid de Produtos)**: Grid espaçoso de produtos com fotos grandes, títulos nítidos, preço em destaque e botões de toque com altura mínima de $56\text{px}$.
-  - **Coluna Direita (Resumo Fixo do Carrinho & Checkout)**: Carrinho sempre visível lateralmente, permitindo ao usuário ver o pedido sendo montado em tempo real sem precisar alternar entre páginas.
-- **Modais de Customização**: Modais amplos horizontais (Split screen: Imagem/Info à esquerda, Adicionais e Opções à direita).
+Toda a interface do cliente (`/totem`) é projetada para **formato vertical / retrato (Portrait)** (Aspect Ratio 9:16, resolução padrão $1080 \times 1920$):
+- **Barra Superior**: Identificação do estabelecimento, status de conectividade e botão de sincronização touch.
+- **Carrossel de Categorias Superior**: Navegação rápida com botões e ícones touch-friendly logo abaixo do cabeçalho.
+- **Vitrine Vertical de Produtos**: Grid de 2 colunas com fotos grandes, título, descrição, preço em destaque e badge de disponibilidade.
 - **Acessibilidade Touch**: Alvos de toque amplos ($\ge 48\text{px}$, recomendado $56\text{px}$ a $64\text{px}$), contraste de texto WCAG AA ($\ge 4.5:1$).
+- **Moldura Responsiva no Desktop**: Quando aberta em monitores widescreen horizontais, a interface é centralizada em uma moldura de totem vertical elegante, enquanto em monitores reais verticais ocupa 100% da tela.
 
 ---
 

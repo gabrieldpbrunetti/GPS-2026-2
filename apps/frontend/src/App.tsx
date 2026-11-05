@@ -49,7 +49,7 @@ export function App() {
           }`}
         >
           <Monitor className="h-3.5 w-3.5" />
-          <span>Totem (Horizontal)</span>
+          <span>Totem (Vertical)</span>
         </button>
 
         <span className="text-slate-600 px-1">

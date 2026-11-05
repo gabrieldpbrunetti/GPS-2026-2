@@ -9,6 +9,7 @@ import {
   Clock,
   Sparkles,
   Info,
+  ChevronRight,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -33,7 +34,6 @@ export const TotemKioskPage: React.FC = () => {
       setCatalog(data);
       setLastUpdated(new Date());
 
-      // Mantém a categoria selecionada ou seleciona a primeira disponível
       if (data.length > 0) {
         setSelectedCategoryId((prev) => {
           const exists = data.some((c) => c.id === prev);
@@ -43,7 +43,7 @@ export const TotemKioskPage: React.FC = () => {
         setSelectedCategoryId(null);
       }
     } catch (err: any) {
-      setError(err.message || "Erro de conexão ao carregar o catálogo do totem.");
+      setError(err.message || "Erro de conexão ao carregar o cardápio do totem.");
     } finally {
       setLoading(false);
     }
@@ -65,8 +65,8 @@ export const TotemKioskPage: React.FC = () => {
   // T10: Simulação de indisponibilidade de dados e estado de erro recuperável
   if (error && !loading) {
     return (
-      <div className="h-screen w-screen bg-slate-900 text-white flex flex-col items-center justify-center p-8 select-none">
-        <div className="max-w-md w-full bg-slate-800 rounded-2xl p-8 border border-slate-700 text-center shadow-2xl">
+      <div className="h-screen w-screen bg-slate-900 text-white flex flex-col items-center justify-center p-6 select-none">
+        <div className="max-w-md w-full bg-slate-800 rounded-3xl p-8 border border-slate-700 text-center shadow-2xl">
           <div className="h-16 w-16 mx-auto rounded-full bg-rose-500/20 text-rose-400 flex items-center justify-center mb-4">
             <AlertTriangle className="h-8 w-8" />
           </div>
@@ -74,13 +74,13 @@ export const TotemKioskPage: React.FC = () => {
           <p className="text-slate-400 text-sm mb-6 leading-relaxed">
             Não foi possível carregar as informações do cardápio neste momento. O sistema tentará restabelecer a conexão.
           </p>
-          <div className="p-3 bg-slate-900/60 rounded-lg text-xs font-mono text-rose-300 mb-6 border border-rose-900/30">
+          <div className="p-3 bg-slate-900/60 rounded-xl text-xs font-mono text-rose-300 mb-6 border border-rose-900/30">
             {error}
           </div>
           <Button
             size="lg"
             onClick={loadTotemCatalog}
-            className="w-full h-14 bg-rose-600 hover:bg-rose-700 text-white text-base font-bold shadow-lg"
+            className="w-full h-14 bg-rose-600 hover:bg-rose-700 text-white text-base font-bold rounded-2xl shadow-lg"
           >
             <RotateCw className="h-5 w-5 mr-2" />
             Tentar Novamente
@@ -91,278 +91,258 @@ export const TotemKioskPage: React.FC = () => {
   }
 
   return (
-    <div className="h-screen w-screen flex flex-col overflow-hidden bg-slate-100 select-none font-sans">
-      {/* 1. TOP BAR HORIZONTAL FIXA */}
-      <header className="h-20 bg-white border-b border-slate-200 px-8 flex items-center justify-between shrink-0 shadow-sm z-30">
-        <div className="flex items-center space-x-4">
-          <div className="h-12 w-12 rounded-xl bg-rose-600 flex items-center justify-center text-white shadow-md">
-            <UtensilsCrossed className="h-7 w-7" />
-          </div>
-          <div>
-            <div className="flex items-center space-x-2">
-              <h1 className="text-2xl font-black text-slate-900 tracking-tight">TotemFlex</h1>
-              <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-100 text-xs font-semibold">
-                Autoatendimento
-              </Badge>
-            </div>
-            <p className="text-xs text-slate-500 font-medium flex items-center mt-0.5">
-              <Sparkles className="h-3 w-3 mr-1 text-rose-500" />
-              Consulte nosso cardápio e faça sua escolha na tela horizontal
-            </p>
-          </div>
-        </div>
-
-        {/* Feedback visual de seleção */}
-        {selectedProductFeedback && (
-          <div className="animate-in fade-in slide-in-from-top-2 bg-emerald-50 border border-emerald-300 text-emerald-800 px-4 py-2 rounded-xl text-sm font-semibold flex items-center shadow-sm">
-            <Check className="h-4 w-4 mr-2 text-emerald-600" />
-            Item visualizado: "{selectedProductFeedback}"
-          </div>
-        )}
-
-        <div className="flex items-center space-x-4">
-          <div className="text-right hidden sm:block">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Última Atualização</p>
-            <p className="text-sm font-bold text-slate-700 flex items-center justify-end">
-              <Clock className="h-3.5 w-3.5 mr-1 text-slate-400" />
-              {lastUpdated.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", second: "2-digit" })}
-            </p>
-          </div>
-
-          <Button
-            variant="outline"
-            onClick={loadTotemCatalog}
-            disabled={loading}
-            className="h-12 px-5 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-bold shadow-sm"
-          >
-            <RotateCw className={`h-4 w-4 mr-2 text-rose-600 ${loading ? "animate-spin" : ""}`} />
-            Atualizar Cardápio
-          </Button>
-        </div>
-      </header>
-
-      {/* 2. CORPO PRINCIPAL - ESTRITAMENTE HORIZONTAL (LANDSCAPE) */}
-      <div className="flex-1 flex flex-row overflow-hidden">
-        {/* COLUNA ESQUERDA: NAVEGAÇÃO DE CATEGORIAS (22% LARGURA) */}
-        <aside className="w-72 min-w-[260px] bg-white border-r border-slate-200 p-4 flex flex-col shrink-0 shadow-sm overflow-y-auto">
-          <div className="px-2 py-3 mb-2">
-            <p className="text-xs font-bold uppercase tracking-wider text-slate-400">Categorias</p>
-            <h2 className="text-sm font-semibold text-slate-700">Selecione para navegar</h2>
-          </div>
-
-          <div className="space-y-2 flex-1">
-            {catalog.length === 0 && !loading ? (
-              <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-center text-xs text-slate-500">
-                Nenhuma categoria ativa
+    <div className="h-screen w-screen bg-slate-200/80 flex items-center justify-center overflow-hidden select-none font-sans">
+      {/* 
+        MOLDURA VERTICAL DO TOTEM (PORTRAIT QUIOSQUE)
+        - Em telas widescreen de computador, renderiza centralizado no formato totem vertical (aspect 9:16 ou max-w-xl).
+        - Em telas reais de totem vertical touch (1080x1920), ocupa 100% da área útil.
+      */}
+      <div className="w-full h-full max-w-[620px] bg-slate-50 flex flex-col shadow-2xl border-x border-slate-300 overflow-hidden relative">
+        
+        {/* 1. TOPO DO TOTEM VERTICAL: LOGO & BOAS-VINDAS */}
+        <header className="bg-white border-b border-slate-200 px-6 py-4 shrink-0 shadow-sm z-20">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center space-x-3">
+              <div className="h-12 w-12 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-md">
+                <UtensilsCrossed className="h-6 w-6" />
               </div>
+              <div>
+                <div className="flex items-center space-x-2">
+                  <h1 className="text-xl font-black text-slate-900 tracking-tight">TotemFlex</h1>
+                  <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-100 text-[10px] font-bold px-2 py-0.5">
+                    Totem Vertical
+                  </Badge>
+                </div>
+                <p className="text-xs text-slate-500 font-medium flex items-center mt-0.5">
+                  <Sparkles className="h-3 w-3 mr-1 text-rose-500" />
+                  Toque na tela para escolher seus produtos
+                </p>
+              </div>
+            </div>
+
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={loadTotemCatalog}
+              disabled={loading}
+              className="h-10 px-3 border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-xs font-bold rounded-xl shadow-sm"
+              title="Sincronizar dados com o servidor"
+            >
+              <RotateCw className={`h-3.5 w-3.5 mr-1 text-rose-600 ${loading ? "animate-spin" : ""}`} />
+              Atualizar
+            </Button>
+          </div>
+
+          {/* Banner de feedback temporário ao tocar no item */}
+          {selectedProductFeedback && (
+            <div className="mt-3 animate-in fade-in slide-in-from-top-2 bg-emerald-50 border border-emerald-300 text-emerald-800 px-3 py-2 rounded-xl text-xs font-semibold flex items-center justify-between shadow-sm">
+              <span className="flex items-center">
+                <Check className="h-4 w-4 mr-1.5 text-emerald-600 shrink-0" />
+                Item selecionado: <strong>"{selectedProductFeedback}"</strong>
+              </span>
+              <span className="text-[10px] text-emerald-700">Visualizando</span>
+            </div>
+          )}
+        </header>
+
+        {/* 2. BARRA DE CATEGORIAS HORIZONTAL TOUCH-FRIENDLY (CARROSSEL SUPERIOR) */}
+        <nav className="bg-white border-b border-slate-200 px-4 py-3 shrink-0 z-10">
+          <div className="flex space-x-2 overflow-x-auto no-scrollbar scroll-smooth py-1">
+            {catalog.length === 0 && !loading ? (
+              <p className="text-xs text-slate-400 py-1">Nenhuma categoria disponível</p>
             ) : (
               catalog.map((category) => {
                 const isSelected = category.id === selectedCategoryId;
-                const totalProds = category.products.length;
-                const availableProds = category.products.filter((p) => p.is_available).length;
+                const availableCount = category.products.filter((p) => p.is_available).length;
 
                 return (
                   <button
                     key={category.id}
                     onClick={() => setSelectedCategoryId(category.id)}
-                    className={`w-full text-left p-4 rounded-xl transition-all flex items-center justify-between border ${
+                    className={`shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-2xl font-bold text-xs transition-all border ${
                       isSelected
-                        ? "bg-rose-600 text-white border-rose-600 shadow-md translate-x-1"
-                        : "bg-slate-50 hover:bg-slate-100 text-slate-700 border-slate-200"
+                        ? "bg-rose-600 text-white border-rose-600 shadow-md scale-102"
+                        : "bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <div className="flex items-center space-x-3">
-                      <div
-                        className={`h-10 w-10 rounded-lg flex items-center justify-center font-bold text-sm ${
-                          isSelected ? "bg-white/20 text-white" : "bg-white text-rose-600 shadow-sm"
-                        }`}
-                      >
-                        <UtensilsCrossed className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <p className={`font-bold text-sm leading-tight ${isSelected ? "text-white" : "text-slate-900"}`}>
-                          {category.name}
-                        </p>
-                        <p className={`text-xs mt-0.5 ${isSelected ? "text-white/80" : "text-slate-500"}`}>
-                          {availableProds} disponíveis ({totalProds} total)
-                        </p>
-                      </div>
-                    </div>
+                    <UtensilsCrossed className={`h-4 w-4 ${isSelected ? "text-white" : "text-rose-600"}`} />
+                    <span className="whitespace-nowrap">{category.name}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
+                        isSelected ? "bg-white/20 text-white" : "bg-white text-slate-600 border border-slate-200"
+                      }`}
+                    >
+                      {availableCount}
+                    </span>
                   </button>
                 );
               })
             )}
           </div>
+        </nav>
 
-          {/* Banner auxiliar na lateral esquerda */}
-          <div className="mt-4 p-4 rounded-xl bg-rose-50 border border-rose-200/80">
-            <div className="flex items-start space-x-2">
-              <Info className="h-4 w-4 text-rose-600 mt-0.5 shrink-0" />
-              <p className="text-xs text-rose-900 leading-relaxed font-medium">
-                Toque nos itens disponíveis para consultar detalhes e preços atualizados em tempo real.
-              </p>
-            </div>
+        {/* 3. VITRINE VERTICAL DE PRODUTOS (SCROLL VERTICAL COM ALVOS TOUCH AMPLOS) */}
+        <main className="flex-1 overflow-y-auto p-4 space-y-4">
+          <div className="flex items-center justify-between px-1">
+            <h2 className="text-base font-extrabold text-slate-900">
+              {activeCategory ? activeCategory.name : "Produtos"}
+            </h2>
+            <span className="text-xs text-slate-500 font-semibold">
+              {productsToDisplay.length} item(ns)
+            </span>
           </div>
-        </aside>
 
-        {/* COLUNA PRINCIPAL: VITRINE DE PRODUTOS (HORIZONTAL GRID) */}
-        <main className="flex-1 overflow-y-auto p-8 bg-slate-50/70">
-          <div className="max-w-6xl mx-auto">
-            {/* Header da Categoria Ativa */}
-            <div className="flex items-center justify-between mb-6 pb-4 border-b border-slate-200">
-              <div>
-                <h2 className="text-2xl font-black text-slate-900">
-                  {activeCategory ? activeCategory.name : "Cardápio"}
-                </h2>
-                <p className="text-sm text-slate-500 font-medium mt-0.5">
-                  Itens cadastrados e atualizados pela administração do estabelecimento
-                </p>
-              </div>
-
-              <span className="text-sm font-semibold text-slate-600 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm">
-                Exibindo {productsToDisplay.length} produto(s)
-              </span>
+          {/* T09: Tratamento de Catálogo Vazio sem Travamento */}
+          {loading ? (
+            <div className="h-64 flex flex-col items-center justify-center text-slate-400">
+              <RotateCw className="h-8 w-8 animate-spin text-rose-600 mb-2" />
+              <p className="text-sm font-semibold text-slate-700">Carregando cardápio do totem...</p>
             </div>
-
-            {/* T09: Tratamento de Catálogo Vazio sem Travamento */}
-            {loading ? (
-              <div className="h-96 flex flex-col items-center justify-center text-slate-400">
-                <RotateCw className="h-10 w-10 animate-spin text-rose-600 mb-3" />
-                <p className="text-base font-semibold text-slate-700">Carregando produtos do totem...</p>
+          ) : productsToDisplay.length === 0 ? (
+            <div className="h-72 rounded-3xl border-2 border-dashed border-slate-200 bg-white flex flex-col items-center justify-center p-6 text-center shadow-sm">
+              <div className="h-14 w-14 rounded-2xl bg-slate-100 flex items-center justify-center text-slate-400 mb-3">
+                <Layers className="h-7 w-7" />
               </div>
-            ) : productsToDisplay.length === 0 ? (
-              <div className="h-96 rounded-2xl border-2 border-dashed border-slate-200 bg-white flex flex-col items-center justify-center p-8 text-center shadow-sm">
-                <div className="h-16 w-16 rounded-full bg-slate-100 flex items-center justify-center text-slate-400 mb-4">
-                  <Layers className="h-8 w-8" />
-                </div>
-                <h3 className="text-xl font-bold text-slate-800">Nenhum produto cadastrado nesta categoria</h3>
-                <p className="text-slate-500 text-sm max-w-md mt-2 leading-relaxed">
-                  Os produtos adicionados ou reativados no painel administrativo aparecerão aqui automaticamente após atualização.
-                </p>
-                <Button
-                  onClick={loadTotemCatalog}
-                  className="mt-6 bg-rose-600 hover:bg-rose-700 text-white font-semibold"
-                >
-                  <RotateCw className="h-4 w-4 mr-2" />
-                  Atualizar Cardápio
-                </Button>
-              </div>
-            ) : (
-              /* GRID DE PRODUTOS TOUCH-FRIENDLY (2 A 3 COLUNAS HORIZONTAIS) */
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {productsToDisplay.map((product) => {
-                  const isAvailable = product.is_available;
+              <h3 className="text-base font-bold text-slate-800">Cardápio em Atualização</h3>
+              <p className="text-slate-500 text-xs max-w-xs mt-1 leading-relaxed">
+                Nenhum produto cadastrado nesta categoria no momento. Solicite a inclusão no painel de gestão.
+              </p>
+              <Button
+                onClick={loadTotemCatalog}
+                size="sm"
+                className="mt-4 bg-rose-600 hover:bg-rose-700 text-white font-semibold rounded-xl"
+              >
+                <RotateCw className="h-3.5 w-3.5 mr-1.5" />
+                Atualizar Cardápio
+              </Button>
+            </div>
+          ) : (
+            /* LISTAGEM / GRID VERTICAL DE PRODUTOS */
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              {productsToDisplay.map((product) => {
+                const isAvailable = product.is_available;
 
-                  return (
-                    <Card
-                      key={product.id}
-                      className={`overflow-hidden border transition-all duration-200 flex flex-col bg-white ${
-                        isAvailable
-                          ? "hover:shadow-lg hover:border-rose-300 border-slate-200 cursor-pointer"
-                          : "opacity-75 bg-slate-50 border-slate-200 cursor-not-allowed"
-                      }`}
-                      onClick={() => handleSelectProduct(product)}
-                    >
-                      {/* Imagem do Produto */}
-                      <div className="relative h-48 w-full bg-slate-100 overflow-hidden shrink-0">
-                        {product.image_url ? (
-                          <img
-                            src={product.image_url}
-                            alt={product.name}
-                            className={`h-full w-full object-cover transition-transform duration-300 ${
-                              isAvailable ? "hover:scale-105" : "grayscale"
-                            }`}
-                          />
-                        ) : (
-                          <div className="h-full w-full flex items-center justify-center bg-rose-50/50 text-rose-300">
-                            <UtensilsCrossed className="h-16 w-16" />
-                          </div>
-                        )}
-
-                        {/* Badge de Disponibilidade Fixado na Imagem */}
-                        <div className="absolute top-3 right-3">
-                          {isAvailable ? (
-                            <Badge className="bg-emerald-600 text-white hover:bg-emerald-600 font-bold px-3 py-1 text-xs shadow-md">
-                              Disponível
-                            </Badge>
-                          ) : (
-                            <Badge className="bg-rose-600 text-white hover:bg-rose-600 font-bold px-3 py-1 text-xs shadow-md flex items-center">
-                              <Ban className="h-3 w-3 mr-1" />
-                              Esgotado
-                            </Badge>
-                          )}
+                return (
+                  <Card
+                    key={product.id}
+                    onClick={() => handleSelectProduct(product)}
+                    className={`overflow-hidden border transition-all duration-200 flex flex-col rounded-2xl bg-white ${
+                      isAvailable
+                        ? "hover:shadow-md hover:border-rose-300 border-slate-200 cursor-pointer active:scale-98"
+                        : "opacity-75 bg-slate-100/70 border-slate-200 cursor-not-allowed"
+                    }`}
+                  >
+                    {/* Foto do Prato */}
+                    <div className="relative h-36 w-full bg-slate-100 overflow-hidden shrink-0">
+                      {product.image_url ? (
+                        <img
+                          src={product.image_url}
+                          alt={product.name}
+                          className={`h-full w-full object-cover transition-transform duration-300 ${
+                            isAvailable ? "hover:scale-105" : "grayscale"
+                          }`}
+                        />
+                      ) : (
+                        <div className="h-full w-full flex items-center justify-center bg-rose-50/40 text-rose-300">
+                          <UtensilsCrossed className="h-12 w-12" />
                         </div>
+                      )}
+
+                      {/* Badge de Disponibilidade Fixado na Imagem */}
+                      <div className="absolute top-2.5 right-2.5">
+                        {isAvailable ? (
+                          <Badge className="bg-emerald-600 text-white hover:bg-emerald-600 font-bold px-2.5 py-0.5 text-[11px] shadow-sm">
+                            Disponível
+                          </Badge>
+                        ) : (
+                          <Badge className="bg-rose-600 text-white hover:bg-rose-600 font-bold px-2 py-0.5 text-[11px] shadow-sm flex items-center">
+                            <Ban className="h-3 w-3 mr-1" />
+                            Esgotado
+                          </Badge>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Dados do Produto */}
+                    <div className="p-3.5 flex-1 flex flex-col justify-between">
+                      <div>
+                        <h3
+                          className={`text-sm font-bold leading-snug line-clamp-1 ${
+                            isAvailable ? "text-slate-900" : "text-slate-500"
+                          }`}
+                        >
+                          {product.name}
+                        </h3>
+                        <p className="text-[11px] text-slate-500 line-clamp-2 mt-1 leading-relaxed">
+                          {product.description || "Item preparado com ingredientes frescos selecionados."}
+                        </p>
                       </div>
 
-                      {/* Informações do Produto */}
-                      <div className="p-5 flex-1 flex flex-col justify-between">
+                      {/* Preço e Botão Touch Grande */}
+                      <div className="pt-2.5 mt-2.5 border-t border-slate-100 flex items-center justify-between">
                         <div>
-                          <h3
-                            className={`text-lg font-bold leading-snug line-clamp-2 ${
-                              isAvailable ? "text-slate-900" : "text-slate-500"
+                          <span className="text-[10px] text-slate-400 font-bold uppercase block leading-none">Preço</span>
+                          <span
+                            className={`text-base font-black ${
+                              isAvailable ? "text-slate-900" : "text-slate-400"
                             }`}
                           >
-                            {product.name}
-                          </h3>
-                          <p className="text-xs text-slate-500 line-clamp-2 mt-1.5 leading-relaxed">
-                            {product.description || "Delicioso item preparado com ingredientes selecionados."}
-                          </p>
+                            {formatCurrency(product.base_price)}
+                          </span>
                         </div>
 
-                        {/* Preço e Ação */}
-                        <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                          <div>
-                            <span className="text-xs text-slate-400 font-semibold uppercase block">Preço</span>
-                            <span
-                              className={`text-xl font-black ${
-                                isAvailable ? "text-slate-900" : "text-slate-400"
-                              }`}
-                            >
-                              {formatCurrency(product.base_price)}
-                            </span>
-                          </div>
-
-                          {/* Botão de Seleção (Desabilitado se Esgotado) */}
-                          {isAvailable ? (
-                            <Button
-                              size="sm"
-                              className="h-11 px-5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-sm text-sm"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                handleSelectProduct(product);
-                              }}
-                            >
-                              Consultar
-                            </Button>
-                          ) : (
-                            <Button
-                              size="sm"
-                              disabled
-                              variant="secondary"
-                              className="h-11 px-4 bg-slate-200 text-slate-500 font-semibold rounded-xl text-xs"
-                            >
-                              Indisponível
-                            </Button>
-                          )}
-                        </div>
+                        {isAvailable ? (
+                          <Button
+                            size="sm"
+                            className="h-9 px-3 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl text-xs shadow-sm flex items-center"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleSelectProduct(product);
+                            }}
+                          >
+                            <span>Ver</span>
+                            <ChevronRight className="h-3.5 w-3.5 ml-0.5" />
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            disabled
+                            variant="secondary"
+                            className="h-9 px-2.5 bg-slate-200 text-slate-500 font-semibold rounded-xl text-[11px]"
+                          >
+                            Indisponível
+                          </Button>
+                        )}
                       </div>
-                    </Card>
-                  );
-                })}
-              </div>
-            )}
+                    </div>
+                  </Card>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Dica de usabilidade do totem */}
+          <div className="p-3.5 rounded-2xl bg-rose-50 border border-rose-200/80 flex items-start space-x-2.5 text-xs text-rose-900">
+            <Info className="h-4 w-4 text-rose-600 shrink-0 mt-0.5" />
+            <p className="leading-snug">
+              Selecione qualquer produto disponível para consultar preço e ingredientes. O totem atualiza os dados em tempo real.
+            </p>
           </div>
         </main>
-      </div>
 
-      {/* 3. FOOTER HORIZONTAL DE NAVEGAÇÃO E ACESSO RÁPIDO */}
-      <footer className="h-12 bg-white border-t border-slate-200 px-8 flex items-center justify-between shrink-0 text-xs text-slate-500 font-medium">
-        <div className="flex items-center space-x-2">
-          <span className="inline-block h-2 w-2 rounded-full bg-emerald-500"></span>
-          <span>Terminal Conectado • Modo Paisagem (16:9)</span>
-        </div>
-        <div>TotemFlex Kiosk Software • Versão 1.0 (Incremento TF-02)</div>
-      </footer>
+        {/* 4. FOOTER FIXO DO TOTEM VERTICAL */}
+        <footer className="bg-white border-t border-slate-200 px-5 py-3 shrink-0 flex items-center justify-between text-xs text-slate-500 font-medium shadow-sm">
+          <div className="flex items-center space-x-2">
+            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span className="font-semibold text-slate-700">Totem Online (Vertical)</span>
+          </div>
+
+          <div className="flex items-center space-x-1.5 text-slate-400 text-[11px]">
+            <Clock className="h-3 w-3" />
+            <span>{lastUpdated.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 };

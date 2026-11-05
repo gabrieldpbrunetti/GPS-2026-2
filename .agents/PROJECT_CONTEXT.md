@@ -15,10 +15,9 @@
 
 ## 2. Visão do Produto & Resumo Executivo
 O **TotemFlex** é um MVP de software configurável voltado a restaurantes e lanchonetes com atendimento presencial. O sistema resolve gargalos operacionais (filas, erros de anotação de pedidos e lentidão na atualização de cardápio) fornecendo:
-1. **Interface de Autoatendimento em Modo Totem Horizontal (Landscape)**:
-   - Consulta rápida ao cardápio com categorias e busca.
-   - Customização de produtos (adicionais, remoção de ingredientes, observações controladas).
-   - Carrinho persistente em tela horizontal e revisão detalhada de itens/valores.
+1. **Interface de Autoatendimento em Modo Totem Vertical (Portrait)**:
+   - Consulta rápida ao cardápio com categorias e navegação touch.
+   - Vitrine de produtos vertical com fotos grandes, preços claros e disponibilidade imediata.
    - Envio de pedido sem fricção, gerando código de acompanhamento único.
 2. **Painel Administrativo & Operacional**:
    - Customização de identidade visual básica (nome do restaurante, logomarca, cores principais).
