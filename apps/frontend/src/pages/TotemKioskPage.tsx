@@ -14,9 +14,9 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import { formatCurrency } from "@/lib/utils";
-import { TotemCategoryCatalog, TotemProduct } from "../types/product";
-import { fetchTotemCatalog, fetchControlledNotes } from "../services/api";
+import { formatCurrency, getContrastTextColor } from "@/lib/utils";
+import { TotemCategoryCatalog, TotemProduct, StoreSettings } from "../types/product";
+import { fetchTotemCatalog, fetchControlledNotes, fetchPublicSettings } from "../services/api";
 import { useCartStore } from "../stores/useCartStore";
 import { ProductCustomizerModal } from "../components/kiosk/ProductCustomizerModal";
 import { CartDrawerModal } from "../components/kiosk/CartDrawerModal";
@@ -32,6 +32,8 @@ export const TotemKioskPage: React.FC = () => {
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [notesOptions, setNotesOptions] = useState<string[]>([]);
+  const [storeSettings, setStoreSettings] = useState<StoreSettings | null>(null);
+  const [logoError, setLogoError] = useState(false);
 
   const { addItem, getTotalItems, getTotalAmount, lastError: cartError, clearError } = useCartStore();
 
@@ -39,12 +41,17 @@ export const TotemKioskPage: React.FC = () => {
     try {
       setLoading(true);
       setError(null);
-      const [data, notes] = await Promise.all([
+      const [data, notes, settings] = await Promise.all([
         fetchTotemCatalog(),
         fetchControlledNotes(),
+        fetchPublicSettings().catch(() => null),
       ]);
       setCatalog(data);
       setNotesOptions(notes);
+      if (settings) {
+        setStoreSettings(settings);
+        setLogoError(false);
+      }
 
       if (data.length > 0) {
         setSelectedCategoryId((prev) => {
@@ -67,6 +74,10 @@ export const TotemKioskPage: React.FC = () => {
 
   const activeCategory = catalog.find((c) => c.id === selectedCategoryId) || catalog[0];
   const productsToDisplay: TotemProduct[] = activeCategory ? activeCategory.products : [];
+
+  const brandName = storeSettings?.store_name || "TotemFlex";
+  const primaryColor = storeSettings?.primary_color || "#E11D48";
+  const primaryTextColor = getContrastTextColor(primaryColor);
 
   const handleSelectProduct = (product: TotemProduct) => {
     if (!product.is_available) return;
@@ -129,18 +140,30 @@ export const TotemKioskPage: React.FC = () => {
         <header className="bg-white border-b border-slate-200 px-6 py-4 shrink-0 shadow-sm z-20">
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-3">
-              <div className="h-12 w-12 rounded-2xl bg-rose-600 flex items-center justify-center text-white shadow-md">
-                <UtensilsCrossed className="h-6 w-6" />
+              <div
+                className="h-12 w-12 rounded-2xl flex items-center justify-center shadow-md overflow-hidden shrink-0"
+                style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              >
+                {storeSettings?.logo_url && !logoError ? (
+                  <img
+                    src={storeSettings.logo_url}
+                    alt={brandName}
+                    onError={() => setLogoError(true)}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <UtensilsCrossed className="h-6 w-6" />
+                )}
               </div>
               <div>
                 <div className="flex items-center space-x-2">
-                  <h1 className="text-xl font-black text-slate-900 tracking-tight">TotemFlex</h1>
+                  <h1 className="text-xl font-black text-slate-900 tracking-tight">{brandName}</h1>
                   <Badge className="bg-rose-100 text-rose-700 hover:bg-rose-100 text-[10px] font-bold px-2 py-0.5">
                     Totem Vertical
                   </Badge>
                 </div>
                 <p className="text-xs text-slate-500 font-medium flex items-center mt-0.5">
-                  <Sparkles className="h-3 w-3 mr-1 text-rose-500" />
+                  <Sparkles className="h-3 w-3 mr-1" style={{ color: primaryColor }} />
                   Toque na tela para escolher seus produtos
                 </p>
               </div>
@@ -185,13 +208,21 @@ export const TotemKioskPage: React.FC = () => {
                   <button
                     key={category.id}
                     onClick={() => setSelectedCategoryId(category.id)}
+                    style={
+                      isSelected
+                        ? { backgroundColor: primaryColor, color: primaryTextColor, borderColor: primaryColor }
+                        : undefined
+                    }
                     className={`shrink-0 flex items-center space-x-2 px-4 py-2.5 rounded-2xl font-bold text-xs transition-all border ${
                       isSelected
-                        ? "bg-rose-600 text-white border-rose-600 shadow-md scale-102"
+                        ? "shadow-md scale-102"
                         : "bg-slate-100 hover:bg-slate-200/80 text-slate-700 border-slate-200"
                     }`}
                   >
-                    <UtensilsCrossed className={`h-4 w-4 ${isSelected ? "text-white" : "text-rose-600"}`} />
+                    <UtensilsCrossed
+                      className="h-4 w-4"
+                      style={{ color: isSelected ? primaryTextColor : primaryColor }}
+                    />
                     <span className="whitespace-nowrap">{category.name}</span>
                     <span
                       className={`text-[10px] px-1.5 py-0.5 rounded-full font-bold ${
@@ -380,7 +411,8 @@ export const TotemKioskPage: React.FC = () => {
             <Button
               type="button"
               onClick={() => setIsCartOpen(true)}
-              className="h-12 px-6 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-2xl shadow-md flex items-center space-x-2"
+              style={{ backgroundColor: primaryColor, color: primaryTextColor }}
+              className="h-12 px-6 hover:opacity-95 font-extrabold rounded-2xl shadow-md flex items-center space-x-2"
             >
               <ShoppingBag className="h-5 w-5" />
               <span>Ver Carrinho ({getTotalItems()})</span>

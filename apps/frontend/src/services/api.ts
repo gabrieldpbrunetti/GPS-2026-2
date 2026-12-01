@@ -9,6 +9,8 @@ import {
   OrderCreatePayload,
   OrderResponse,
   OrderStatus,
+  StoreSettings,
+  StoreSettingsUpdate,
 } from "../types/product";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
@@ -229,6 +231,26 @@ export async function updateOrderStatus(orderId: string, status: OrderStatus): P
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || "Erro ao atualizar status do pedido.");
+  }
+  return res.json();
+}
+
+// --- STORE SETTINGS (IDENTITY) ---
+export async function fetchPublicSettings(): Promise<StoreSettings> {
+  const res = await fetch(`${BASE_URL}/settings/public`);
+  if (!res.ok) throw new Error("Falha ao carregar identidade visual");
+  return res.json();
+}
+
+export async function updateStoreSettings(data: StoreSettingsUpdate): Promise<StoreSettings> {
+  const res = await fetch(`${BASE_URL}/admin/settings`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao salvar identidade visual.");
   }
   return res.json();
 }

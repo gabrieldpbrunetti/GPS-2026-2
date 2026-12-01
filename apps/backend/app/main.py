@@ -9,6 +9,7 @@ from apps.backend.app.controllers.modifier_controller import router as modifier_
 from apps.backend.app.controllers.totem_controller import router as totem_router
 from apps.backend.app.controllers.order_controller import router as order_router
 from apps.backend.app.controllers.admin_order_controller import router as admin_order_router
+from apps.backend.app.controllers.settings_controller import router as settings_router
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -40,6 +41,7 @@ app.include_router(modifier_router, prefix=settings.API_V1_STR)
 app.include_router(totem_router, prefix=settings.API_V1_STR)
 app.include_router(order_router, prefix=settings.API_V1_STR)
 app.include_router(admin_order_router, prefix=settings.API_V1_STR)
+app.include_router(settings_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", tags=["Health"])
 async def health_check():

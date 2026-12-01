@@ -13,6 +13,7 @@ import {
   Tag,
   ListPlus,
   ClipboardList,
+  Palette,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -48,8 +49,9 @@ import { ProductFormModal } from "../components/ProductFormModal";
 import { CategoryFormModal } from "../components/CategoryFormModal";
 import { ModifierFormModal } from "../components/ModifierFormModal";
 import { OrderKanbanBoard } from "../components/admin/OrderKanbanBoard";
+import { BrandThemeForm } from "../components/admin/BrandThemeForm";
 
-type AdminTab = "products" | "categories" | "modifiers" | "orders";
+type AdminTab = "products" | "categories" | "modifiers" | "orders" | "settings";
 
 export const AdminProductsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
@@ -348,6 +350,18 @@ export const AdminProductsPage: React.FC = () => {
           >
             <ClipboardList className="h-4 w-4" />
             <span>Pedidos (KDS)</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("settings")}
+            className={`py-3 text-sm font-semibold border-b-2 flex items-center space-x-2 transition-colors ${
+              activeTab === "settings"
+                ? "border-rose-600 text-rose-600"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <Palette className="h-4 w-4" />
+            <span>Identidade Visual</span>
           </button>
         </div>
       </header>
@@ -733,6 +747,11 @@ export const AdminProductsPage: React.FC = () => {
         {/* TAB 4: ORDERS KDS */}
         {activeTab === "orders" && (
           <OrderKanbanBoard onNotify={showNotification} />
+        )}
+
+        {/* TAB 5: STORE IDENTITY */}
+        {activeTab === "settings" && (
+          <BrandThemeForm onNotify={showNotification} />
         )}
       </main>
 

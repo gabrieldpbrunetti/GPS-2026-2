@@ -141,3 +141,19 @@ export interface OrderResponse {
   updated_at: string;
   items: OrderItemResponse[];
 }
+
+export interface StoreSettings {
+  id: number;
+  store_name: string;
+  logo_url: string | null;
+  primary_color: string;
+  secondary_color: string;
+  updated_at: string;
+}
+
+export interface StoreSettingsUpdate {
+  store_name: string;
+  logo_url: string | null;
+  primary_color: string;
+  secondary_color: string;
+}

@@ -7,6 +7,7 @@ from apps.backend.app.models.category import Category
 from apps.backend.app.models.product import Product
 from apps.backend.app.models.modifier import Modifier
 from apps.backend.app.models.order import Order, OrderItem, OrderItemModifier
+from apps.backend.app.models.store_settings import StoreSettings
 
 engine = create_async_engine(
     settings.DATABASE_URL,
