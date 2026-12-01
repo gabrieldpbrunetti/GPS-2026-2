@@ -12,6 +12,7 @@ import {
   Archive,
   Tag,
   ListPlus,
+  ClipboardList,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -46,8 +47,9 @@ import {
 import { ProductFormModal } from "../components/ProductFormModal";
 import { CategoryFormModal } from "../components/CategoryFormModal";
 import { ModifierFormModal } from "../components/ModifierFormModal";
+import { OrderKanbanBoard } from "../components/admin/OrderKanbanBoard";
 
-type AdminTab = "products" | "categories" | "modifiers";
+type AdminTab = "products" | "categories" | "modifiers" | "orders";
 
 export const AdminProductsPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<AdminTab>("products");
@@ -334,6 +336,18 @@ export const AdminProductsPage: React.FC = () => {
           >
             <ListPlus className="h-4 w-4" />
             <span>Adicionais ({modifiers.length})</span>
+          </button>
+
+          <button
+            onClick={() => setActiveTab("orders")}
+            className={`py-3 text-sm font-semibold border-b-2 flex items-center space-x-2 transition-colors ${
+              activeTab === "orders"
+                ? "border-rose-600 text-rose-600"
+                : "border-transparent text-slate-500 hover:text-slate-800"
+            }`}
+          >
+            <ClipboardList className="h-4 w-4" />
+            <span>Pedidos (KDS)</span>
           </button>
         </div>
       </header>
@@ -714,6 +728,11 @@ export const AdminProductsPage: React.FC = () => {
               </div>
             )}
           </div>
+        )}
+
+        {/* TAB 4: ORDERS KDS */}
+        {activeTab === "orders" && (
+          <OrderKanbanBoard onNotify={showNotification} />
         )}
       </main>
 

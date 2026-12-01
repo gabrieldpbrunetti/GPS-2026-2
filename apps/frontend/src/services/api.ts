@@ -8,6 +8,7 @@ import {
   TotemCategoryCatalog,
   OrderCreatePayload,
   OrderResponse,
+  OrderStatus,
 } from "../types/product";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
@@ -207,6 +208,27 @@ export async function createOrder(payload: OrderCreatePayload): Promise<OrderRes
   if (!res.ok) {
     const err = await res.json().catch(() => ({}));
     throw new Error(err.detail || "Não foi possível enviar o pedido. Tente novamente.");
+  }
+  return res.json();
+}
+
+// --- ADMIN ORDERS (KDS) ---
+export async function fetchAdminOrders(statuses?: OrderStatus[]): Promise<OrderResponse[]> {
+  const query = statuses && statuses.length > 0 ? `?status=${statuses.join(",")}` : "";
+  const res = await fetch(`${BASE_URL}/admin/orders${query}`);
+  if (!res.ok) throw new Error("Falha ao carregar pedidos");
+  return res.json();
+}
+
+export async function updateOrderStatus(orderId: string, status: OrderStatus): Promise<OrderResponse> {
+  const res = await fetch(`${BASE_URL}/admin/orders/${orderId}/status`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ status }),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao atualizar status do pedido.");
   }
   return res.json();
 }
