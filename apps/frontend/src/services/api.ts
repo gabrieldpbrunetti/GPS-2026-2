@@ -179,3 +179,19 @@ export async function fetchTotemCatalog(): Promise<TotemCategoryCatalog[]> {
   }
   return res.json();
 }
+
+export async function fetchControlledNotes(): Promise<string[]> {
+  const res = await fetch(`${BASE_URL}/totem/notes-options`);
+  if (!res.ok) {
+    return [
+      "Sem cebola",
+      "Sem picles",
+      "Sem tomate",
+      "Sem alface",
+      "Sem molho",
+      "Molho à parte",
+      "Ponto bem passado",
+    ];
+  }
+  return res.json();
+}

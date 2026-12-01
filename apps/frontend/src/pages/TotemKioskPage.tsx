@@ -6,42 +6,43 @@ import {
   Layers,
   Check,
   Ban,
-  Clock,
   Sparkles,
   Info,
   ChevronRight,
+  ShoppingBag,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogDescription,
-  DialogFooter,
-} from "@/components/ui/dialog";
 import { formatCurrency } from "@/lib/utils";
 import { TotemCategoryCatalog, TotemProduct } from "../types/product";
-import { fetchTotemCatalog } from "../services/api";
+import { fetchTotemCatalog, fetchControlledNotes } from "../services/api";
+import { useCartStore } from "../stores/useCartStore";
+import { ProductCustomizerModal } from "../components/kiosk/ProductCustomizerModal";
+import { CartDrawerModal } from "../components/kiosk/CartDrawerModal";
 
 export const TotemKioskPage: React.FC = () => {
   const [catalog, setCatalog] = useState<TotemCategoryCatalog[]>([]);
   const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [selectedProductFeedback, setSelectedProductFeedback] = useState<string | null>(null);
-  const [detailProduct, setDetailProduct] = useState<TotemProduct | null>(null);
+  const [customizerProduct, setCustomizerProduct] = useState<TotemProduct | null>(null);
+  const [isCartOpen, setIsCartOpen] = useState(false);
+  const [notesOptions, setNotesOptions] = useState<string[]>([]);
+
+  const { addItem, getTotalItems, getTotalAmount, lastError: cartError, clearError } = useCartStore();
 
   const loadTotemCatalog = useCallback(async () => {
     try {
       setLoading(true);
       setError(null);
-      const data = await fetchTotemCatalog();
+      const [data, notes] = await Promise.all([
+        fetchTotemCatalog(),
+        fetchControlledNotes(),
+      ]);
       setCatalog(data);
-      setLastUpdated(new Date());
+      setNotesOptions(notes);
 
       if (data.length > 0) {
         setSelectedCategoryId((prev) => {
@@ -67,9 +68,22 @@ export const TotemKioskPage: React.FC = () => {
 
   const handleSelectProduct = (product: TotemProduct) => {
     if (!product.is_available) return;
-    setDetailProduct(product);
-    setSelectedProductFeedback(product.name);
-    setTimeout(() => setSelectedProductFeedback(null), 3000);
+    clearError();
+    setCustomizerProduct(product);
+  };
+
+  const handleConfirmAddToCart = (
+    product: TotemProduct,
+    modifiers: Parameters<typeof addItem>[1],
+    notes: string[],
+    quantity: number
+  ) => {
+    const ok = addItem(product, modifiers, notes, quantity);
+    if (ok) {
+      setSelectedProductFeedback(`${quantity}x ${product.name} adicionado ao carrinho`);
+      setTimeout(() => setSelectedProductFeedback(null), 3000);
+    }
+    return ok;
   };
 
   // T10: Simulação de indisponibilidade de dados e estado de erro recuperável
@@ -340,106 +354,53 @@ export const TotemKioskPage: React.FC = () => {
           </div>
         </main>
 
-        {/* 4. FOOTER FIXO DO TOTEM VERTICAL */}
-        <footer className="bg-white border-t border-slate-200 px-5 py-3 shrink-0 flex items-center justify-between text-xs text-slate-500 font-medium shadow-sm">
-          <div className="flex items-center space-x-2">
-            <span className="inline-block h-2.5 w-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span className="font-semibold text-slate-700">Totem Online (Vertical)</span>
-          </div>
+        {/* 4. BARRA FIXA DO CARRINHO NO TOTEM VERTICAL */}
+        <footer className="bg-white border-t border-slate-200 px-5 py-3 shrink-0 flex flex-col gap-2 shadow-lg z-20">
+          {cartError && (
+            <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold">
+              {cartError}
+            </div>
+          )}
 
-          <div className="flex items-center space-x-1.5 text-slate-400 text-[11px]">
-            <Clock className="h-3 w-3" />
-            <span>{lastUpdated.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })}</span>
+          <div className="flex items-center justify-between gap-3">
+            <div>
+              <div className="flex items-center space-x-2">
+                <span className="inline-block h-2 w-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                <span className="text-[11px] font-semibold text-slate-500">
+                  {getTotalItems()} {getTotalItems() === 1 ? "item" : "itens"} no pedido
+                </span>
+              </div>
+              <p className="text-lg font-black text-slate-900 leading-tight">
+                {formatCurrency(getTotalAmount())}
+              </p>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => setIsCartOpen(true)}
+              className="h-12 px-6 bg-rose-600 hover:bg-rose-700 text-white font-extrabold rounded-2xl shadow-md flex items-center space-x-2"
+            >
+              <ShoppingBag className="h-5 w-5" />
+              <span>Ver Carrinho ({getTotalItems()})</span>
+            </Button>
           </div>
         </footer>
       </div>
 
-      {/* MODAL DE DETALHE DO PRODUTO E ADICIONAIS (TF-03) */}
-      <Dialog open={!!detailProduct} onOpenChange={(open) => !open && setDetailProduct(null)}>
-        <DialogContent className="max-w-md bg-white border-slate-200 rounded-3xl p-0 overflow-hidden shadow-2xl">
-          {detailProduct && (
-            <>
-              <div className="relative h-48 w-full bg-slate-100">
-                {detailProduct.image_url ? (
-                  <img
-                    src={detailProduct.image_url}
-                    alt={detailProduct.name}
-                    className="h-full w-full object-cover"
-                  />
-                ) : (
-                  <div className="h-full w-full flex items-center justify-center bg-rose-50 text-rose-300">
-                    <UtensilsCrossed className="h-16 w-16" />
-                  </div>
-                )}
-              </div>
+      {/* MODAL DE PERSONALIZAÇÃO DO PRODUTO (TF-04) */}
+      <ProductCustomizerModal
+        product={customizerProduct}
+        isOpen={!!customizerProduct}
+        onClose={() => setCustomizerProduct(null)}
+        controlledNotesOptions={notesOptions}
+        onConfirmAdd={handleConfirmAddToCart}
+      />
 
-              <div className="p-6 space-y-4">
-                <DialogHeader>
-                  <div className="flex items-start justify-between gap-2">
-                    <DialogTitle className="text-xl font-black text-slate-900">
-                      {detailProduct.name}
-                    </DialogTitle>
-                    <span className="text-lg font-black text-rose-600 shrink-0">
-                      {formatCurrency(detailProduct.base_price)}
-                    </span>
-                  </div>
-                  <DialogDescription className="text-slate-600 text-sm text-left pt-1">
-                    {detailProduct.description || "Item preparado com ingredientes selecionados."}
-                  </DialogDescription>
-                </DialogHeader>
-
-                <div className="border-t border-slate-200 pt-3">
-                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
-                    Adicionais disponíveis
-                  </p>
-                  {detailProduct.modifiers.length === 0 ? (
-                    <p className="text-xs text-slate-400 italic">
-                      Este item não possui adicionais configurados.
-                    </p>
-                  ) : (
-                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                      {detailProduct.modifiers.map((mod) => (
-                        <div
-                          key={mod.id}
-                          className={`flex items-center justify-between p-3 rounded-xl border text-sm ${
-                            mod.is_available
-                              ? "bg-slate-50 border-slate-200 text-slate-800"
-                              : "bg-slate-100/70 border-slate-200 text-slate-400 opacity-75"
-                          }`}
-                        >
-                          <div>
-                            <p className="font-semibold">{mod.name}</p>
-                            <p className="text-[11px] text-slate-500">{mod.group_name}</p>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <span className="font-bold text-xs">
-                              + {formatCurrency(mod.price)}
-                            </span>
-                            {!mod.is_available && (
-                              <Badge variant="unavailable" className="text-[10px]">
-                                Esgotado
-                              </Badge>
-                            )}
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-
-                <DialogFooter className="pt-2">
-                  <Button
-                    onClick={() => setDetailProduct(null)}
-                    className="w-full h-12 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl"
-                  >
-                    Fechar Detalhes
-                  </Button>
-                </DialogFooter>
-              </div>
-            </>
-          )}
-        </DialogContent>
-      </Dialog>
+      {/* MODAL DO CARRINHO (TF-04) */}
+      <CartDrawerModal
+        isOpen={isCartOpen}
+        onClose={() => setIsCartOpen(false)}
+      />
     </div>
   );
 };
