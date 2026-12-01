@@ -6,6 +6,8 @@ import {
   Product,
   ProductFormData,
   TotemCategoryCatalog,
+  OrderCreatePayload,
+  OrderResponse,
 } from "../types/product";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
@@ -192,6 +194,19 @@ export async function fetchControlledNotes(): Promise<string[]> {
       "Molho à parte",
       "Ponto bem passado",
     ];
+  }
+  return res.json();
+}
+
+export async function createOrder(payload: OrderCreatePayload): Promise<OrderResponse> {
+  const res = await fetch(`${BASE_URL}/orders`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Não foi possível enviar o pedido. Tente novamente.");
   }
   return res.json();
 }

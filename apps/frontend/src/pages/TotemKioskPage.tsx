@@ -20,6 +20,7 @@ import { fetchTotemCatalog, fetchControlledNotes } from "../services/api";
 import { useCartStore } from "../stores/useCartStore";
 import { ProductCustomizerModal } from "../components/kiosk/ProductCustomizerModal";
 import { CartDrawerModal } from "../components/kiosk/CartDrawerModal";
+import { CheckoutReviewModal } from "../components/kiosk/CheckoutReviewModal";
 
 export const TotemKioskPage: React.FC = () => {
   const [catalog, setCatalog] = useState<TotemCategoryCatalog[]>([]);
@@ -29,6 +30,7 @@ export const TotemKioskPage: React.FC = () => {
   const [selectedProductFeedback, setSelectedProductFeedback] = useState<string | null>(null);
   const [customizerProduct, setCustomizerProduct] = useState<TotemProduct | null>(null);
   const [isCartOpen, setIsCartOpen] = useState(false);
+  const [isReviewOpen, setIsReviewOpen] = useState(false);
   const [notesOptions, setNotesOptions] = useState<string[]>([]);
 
   const { addItem, getTotalItems, getTotalAmount, lastError: cartError, clearError } = useCartStore();
@@ -400,6 +402,20 @@ export const TotemKioskPage: React.FC = () => {
       <CartDrawerModal
         isOpen={isCartOpen}
         onClose={() => setIsCartOpen(false)}
+        onProceedToReview={() => {
+          setIsCartOpen(false);
+          setIsReviewOpen(true);
+        }}
+      />
+
+      {/* MODAL DE REVISÃO E CONFIRMAÇÃO (TF-05) */}
+      <CheckoutReviewModal
+        isOpen={isReviewOpen}
+        onClose={() => setIsReviewOpen(false)}
+        onBackToCart={() => {
+          setIsReviewOpen(false);
+          setIsCartOpen(true);
+        }}
       />
     </div>
   );

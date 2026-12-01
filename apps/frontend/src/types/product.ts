@@ -85,3 +85,59 @@ export interface TotemCategoryCatalog {
   display_order: number;
   products: TotemProduct[];
 }
+
+export type OrderStatus =
+  | "RECEIVED"
+  | "IN_PREPARATION"
+  | "READY"
+  | "COMPLETED"
+  | "CANCELLED";
+
+export type PaymentMethod = "COUNTER" | "PIX_SIMULATED" | "CARD_SIMULATED";
+
+export interface OrderItemCreatePayload {
+  product_id: number;
+  quantity: number;
+  modifier_ids: number[];
+  controlled_notes: string[];
+}
+
+export interface OrderCreatePayload {
+  customer_name?: string;
+  payment_method: PaymentMethod;
+  idempotency_key: string;
+  notes?: string;
+  items: OrderItemCreatePayload[];
+}
+
+export interface OrderItemModifierResponse {
+  id: string;
+  modifier_id: number;
+  modifier_name: string;
+  extra_price: number | string;
+}
+
+export interface OrderItemResponse {
+  id: string;
+  product_id: number;
+  product_name: string;
+  unit_price: number | string;
+  quantity: number;
+  subtotal: number | string;
+  controlled_notes: string | null;
+  modifiers: OrderItemModifierResponse[];
+}
+
+export interface OrderResponse {
+  id: string;
+  order_number: number;
+  customer_name: string | null;
+  status: OrderStatus;
+  payment_method: PaymentMethod;
+  total_amount: number | string;
+  idempotency_key: string;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  items: OrderItemResponse[];
+}
