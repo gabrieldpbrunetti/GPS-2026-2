@@ -1,21 +1,116 @@
-import { Category, Product, ProductFormData } from "../types/product";
+import {
+  Category,
+  CategoryFormData,
+  Modifier,
+  ModifierFormData,
+  Product,
+  ProductFormData,
+  TotemCategoryCatalog,
+} from "../types/product";
 
 const BASE_URL = import.meta.env.VITE_API_URL || "http://localhost:8000/api/v1";
 
-export async function fetchCategories(): Promise<Category[]> {
-  const res = await fetch(`${BASE_URL}/admin/categories`);
+// --- CATEGORIES ---
+export async function fetchCategories(includeInactive = false): Promise<Category[]> {
+  const res = await fetch(`${BASE_URL}/admin/categories?include_inactive=${includeInactive}`);
   if (!res.ok) throw new Error("Falha ao carregar categorias");
   return res.json();
 }
 
-export async function fetchTotemCatalog(): Promise<import("../types/product").TotemCategoryCatalog[]> {
-  const res = await fetch(`${BASE_URL}/totem/catalog`);
+export async function createCategory(data: CategoryFormData): Promise<Category> {
+  const res = await fetch(`${BASE_URL}/admin/categories`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
   if (!res.ok) {
-    throw new Error(`Falha na comunicação com o servidor (${res.status}). Verifique a conexão da API.`);
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao cadastrar categoria");
   }
   return res.json();
 }
 
+export async function updateCategory(id: number, data: Partial<CategoryFormData>): Promise<Category> {
+  const res = await fetch(`${BASE_URL}/admin/categories/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(data),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao atualizar categoria");
+  }
+  return res.json();
+}
+
+export async function deactivateCategory(id: number): Promise<Category> {
+  const res = await fetch(`${BASE_URL}/admin/categories/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("Erro ao desativar categoria");
+  return res.json();
+}
+
+// --- MODIFIERS ---
+export async function fetchModifiers(includeDeleted = false): Promise<Modifier[]> {
+  const res = await fetch(`${BASE_URL}/admin/modifiers?include_deleted=${includeDeleted}`);
+  if (!res.ok) throw new Error("Falha ao carregar adicionais");
+  return res.json();
+}
+
+export async function createModifier(data: ModifierFormData): Promise<Modifier> {
+  const payload = {
+    ...data,
+    price: parseFloat(String(data.price)),
+  };
+  const res = await fetch(`${BASE_URL}/admin/modifiers`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao cadastrar adicional");
+  }
+  return res.json();
+}
+
+export async function updateModifier(id: number, data: Partial<ModifierFormData>): Promise<Modifier> {
+  const payload: Record<string, unknown> = { ...data };
+  if (data.price !== undefined) {
+    payload.price = parseFloat(String(data.price));
+  }
+  const res = await fetch(`${BASE_URL}/admin/modifiers/${id}`, {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(payload),
+  });
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}));
+    throw new Error(err.detail || "Erro ao atualizar adicional");
+  }
+  return res.json();
+}
+
+export async function toggleModifierAvailability(id: number, isAvailable: boolean): Promise<Modifier> {
+  const res = await fetch(`${BASE_URL}/admin/modifiers/${id}/availability`, {
+    method: "PATCH",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ is_available: isAvailable }),
+  });
+  if (!res.ok) throw new Error("Erro ao alternar disponibilidade do adicional");
+  return res.json();
+}
+
+export async function deactivateModifier(id: number): Promise<Modifier> {
+  const res = await fetch(`${BASE_URL}/admin/modifiers/${id}`, {
+    method: "DELETE",
+  });
+  if (!res.ok) throw new Error("Erro ao desativar adicional");
+  return res.json();
+}
+
+// --- PRODUCTS ---
 export async function fetchProducts(includeDeleted = false): Promise<Product[]> {
   const res = await fetch(`${BASE_URL}/admin/products?include_deleted=${includeDeleted}`);
   if (!res.ok) throw new Error("Falha ao listar produtos");
@@ -27,6 +122,7 @@ export async function createProduct(data: ProductFormData): Promise<Product> {
     ...data,
     base_price: parseFloat(String(data.base_price)),
     category_id: data.category_id || undefined,
+    modifier_ids: data.modifier_ids || [],
   };
   const res = await fetch(`${BASE_URL}/admin/products`, {
     method: "POST",
@@ -41,7 +137,7 @@ export async function createProduct(data: ProductFormData): Promise<Product> {
 }
 
 export async function updateProduct(id: number, data: Partial<ProductFormData>): Promise<Product> {
-  const payload: Record<string, any> = { ...data };
+  const payload: Record<string, unknown> = { ...data };
   if (data.base_price !== undefined) {
     payload.base_price = parseFloat(String(data.base_price));
   }
@@ -72,5 +168,14 @@ export async function deactivateProduct(id: number): Promise<Product> {
     method: "DELETE",
   });
   if (!res.ok) throw new Error("Erro ao desativar produto");
+  return res.json();
+}
+
+// --- TOTEM ---
+export async function fetchTotemCatalog(): Promise<TotemCategoryCatalog[]> {
+  const res = await fetch(`${BASE_URL}/totem/catalog`);
+  if (!res.ok) {
+    throw new Error(`Falha na comunicação com o servidor (${res.status}). Verifique a conexão da API.`);
+  }
   return res.json();
 }

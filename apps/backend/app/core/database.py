@@ -5,6 +5,7 @@ from apps.backend.app.core.config import settings
 from apps.backend.app.models.base import Base
 from apps.backend.app.models.category import Category
 from apps.backend.app.models.product import Product
+from apps.backend.app.models.modifier import Modifier
 
 engine = create_async_engine(
     settings.DATABASE_URL,

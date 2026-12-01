@@ -1,6 +1,15 @@
 from decimal import Decimal
 from pydantic import BaseModel, ConfigDict
 
+class TotemModifierResponse(BaseModel):
+    id: int
+    name: str
+    group_name: str
+    price: Decimal
+    is_available: bool
+
+    model_config = ConfigDict(from_attributes=True)
+
 class TotemProductResponse(BaseModel):
     id: int
     category_id: int
@@ -10,6 +19,7 @@ class TotemProductResponse(BaseModel):
     base_price: Decimal
     is_available: bool
     display_order: int
+    modifiers: list[TotemModifierResponse] = []
 
     model_config = ConfigDict(from_attributes=True)
 

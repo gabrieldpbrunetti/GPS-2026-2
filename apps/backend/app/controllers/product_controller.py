@@ -3,6 +3,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from apps.backend.app.core.database import get_db
 from apps.backend.app.repositories.product_repository import ProductRepository
 from apps.backend.app.repositories.category_repository import CategoryRepository
+from apps.backend.app.repositories.modifier_repository import ModifierRepository
 from apps.backend.app.services.product_service import ProductService
 from apps.backend.app.schemas.product_schema import (
     ProductCreate, 
@@ -16,7 +17,8 @@ router = APIRouter(prefix="/admin/products", tags=["Admin Products"])
 def get_product_service(db: AsyncSession = Depends(get_db)) -> ProductService:
     product_repo = ProductRepository(db)
     category_repo = CategoryRepository(db)
-    return ProductService(product_repo, category_repo)
+    modifier_repo = ModifierRepository(db)
+    return ProductService(product_repo, category_repo, modifier_repo)
 
 @router.post("", response_model=ProductResponse, status_code=status.HTTP_201_CREATED)
 async def create_product(

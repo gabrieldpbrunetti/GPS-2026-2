@@ -1,8 +1,14 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import List, TYPE_CHECKING
 from sqlalchemy import String, Boolean, Integer, Numeric, DateTime, ForeignKey, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from apps.backend.app.models.base import Base
+from apps.backend.app.models.modifier import product_modifiers
+
+if TYPE_CHECKING:
+    from apps.backend.app.models.category import Category
+    from apps.backend.app.models.modifier import Modifier
 
 class Product(Base):
     __tablename__ = "products"
@@ -20,3 +26,9 @@ class Product(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
     category: Mapped["Category"] = relationship("Category", back_populates="products")
+    modifiers: Mapped[List["Modifier"]] = relationship(
+        "Modifier",
+        secondary=product_modifiers,
+        back_populates="products",
+        lazy="selectin",
+    )

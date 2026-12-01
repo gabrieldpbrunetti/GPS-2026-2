@@ -5,6 +5,7 @@ from apps.backend.app.core.config import settings
 from apps.backend.app.core.database import init_db
 from apps.backend.app.controllers.product_controller import router as product_router
 from apps.backend.app.controllers.category_controller import router as category_router
+from apps.backend.app.controllers.modifier_controller import router as modifier_router
 from apps.backend.app.controllers.totem_controller import router as totem_router
 
 @asynccontextmanager
@@ -33,6 +34,7 @@ app.add_middleware(
 # Registro de Routers (Controllers)
 app.include_router(product_router, prefix=settings.API_V1_STR)
 app.include_router(category_router, prefix=settings.API_V1_STR)
+app.include_router(modifier_router, prefix=settings.API_V1_STR)
 app.include_router(totem_router, prefix=settings.API_V1_STR)
 
 @app.get("/health", tags=["Health"])

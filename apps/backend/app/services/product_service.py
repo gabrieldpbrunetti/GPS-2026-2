@@ -1,14 +1,38 @@
 from decimal import Decimal
 from fastapi import HTTPException, status
 from apps.backend.app.models.product import Product
+from apps.backend.app.models.modifier import Modifier
 from apps.backend.app.repositories.product_repository import ProductRepository
 from apps.backend.app.repositories.category_repository import CategoryRepository
+from apps.backend.app.repositories.modifier_repository import ModifierRepository
 from apps.backend.app.schemas.product_schema import ProductCreate, ProductUpdate, ProductStatusUpdate
 
 class ProductService:
-    def __init__(self, product_repo: ProductRepository, category_repo: CategoryRepository):
+    def __init__(
+        self,
+        product_repo: ProductRepository,
+        category_repo: CategoryRepository,
+        modifier_repo: ModifierRepository | None = None,
+    ):
         self.product_repo = product_repo
         self.category_repo = category_repo
+        self.modifier_repo = modifier_repo
+
+    async def _resolve_modifiers(self, modifier_ids: list[int]) -> list[Modifier]:
+        if not modifier_ids:
+            return []
+        if not self.modifier_repo:
+            return []
+        unique_ids = list(dict.fromkeys(modifier_ids))
+        modifiers = await self.modifier_repo.get_by_ids(unique_ids, include_deleted=False)
+        found_ids = {m.id for m in modifiers}
+        missing = [mid for mid in unique_ids if mid not in found_ids]
+        if missing:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Adicional(is) não encontrado(s): {missing}"
+            )
+        return modifiers
 
     async def create_product(self, data: ProductCreate) -> Product:
         # T05: Validação explícita de regras de negócio
@@ -36,6 +60,8 @@ class ProductService:
                     detail=f"Categoria com ID {category_id} não encontrada."
                 )
 
+        modifiers = await self._resolve_modifiers(data.modifier_ids)
+
         product = Product(
             category_id=category_id,
             name=data.name,
@@ -43,7 +69,8 @@ class ProductService:
             image_url=data.image_url,
             base_price=data.base_price,
             is_available=data.is_available,
-            is_deleted=False
+            is_deleted=False,
+            modifiers=modifiers,
         )
         return await self.product_repo.create(product)
 
@@ -86,6 +113,9 @@ class ProductService:
                     detail=f"Categoria com ID {data.category_id} não encontrada."
                 )
             product.category_id = data.category_id
+
+        if data.modifier_ids is not None:
+            product.modifiers = await self._resolve_modifiers(data.modifier_ids)
 
         if data.name is not None:
             product.name = data.name

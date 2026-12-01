@@ -7,6 +7,32 @@ export interface Category {
   is_active: boolean;
 }
 
+export interface CategoryFormData {
+  name: string;
+  description: string;
+  icon: string;
+  display_order: number;
+  is_active: boolean;
+}
+
+export interface Modifier {
+  id: number;
+  name: string;
+  group_name: string;
+  price: number | string;
+  is_available: boolean;
+  is_deleted: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ModifierFormData {
+  name: string;
+  group_name: string;
+  price: number | string;
+  is_available: boolean;
+}
+
 export interface Product {
   id: number;
   category_id: number;
@@ -19,6 +45,7 @@ export interface Product {
   display_order: number;
   created_at: string;
   updated_at: string;
+  modifiers: Modifier[];
 }
 
 export interface ProductFormData {
@@ -28,6 +55,15 @@ export interface ProductFormData {
   base_price: number | string;
   is_available: boolean;
   category_id?: number;
+  modifier_ids?: number[];
+}
+
+export interface TotemModifier {
+  id: number;
+  name: string;
+  group_name: string;
+  price: number | string;
+  is_available: boolean;
 }
 
 export interface TotemProduct {
@@ -39,6 +75,7 @@ export interface TotemProduct {
   base_price: number | string;
   is_available: boolean;
   display_order: number;
+  modifiers: TotemModifier[];
 }
 
 export interface TotemCategoryCatalog {

@@ -1,5 +1,6 @@
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
+from sqlalchemy.orm import selectinload
 from apps.backend.app.models.product import Product
 
 class ProductRepository:
@@ -7,7 +8,7 @@ class ProductRepository:
         self.session = session
 
     async def get_by_id(self, product_id: int, include_deleted: bool = False) -> Product | None:
-        query = select(Product).where(Product.id == product_id)
+        query = select(Product).options(selectinload(Product.modifiers)).where(Product.id == product_id)
         if not include_deleted:
             query = query.where(Product.is_deleted == False)
         result = await self.session.execute(query)
@@ -19,7 +20,7 @@ class ProductRepository:
         is_available: bool | None = None,
         category_id: int | None = None
     ) -> list[Product]:
-        query = select(Product)
+        query = select(Product).options(selectinload(Product.modifiers))
         if not include_deleted:
             query = query.where(Product.is_deleted == False)
         if is_available is not None:
@@ -35,12 +36,12 @@ class ProductRepository:
         self.session.add(product)
         await self.session.commit()
         await self.session.refresh(product)
-        return product
+        return await self.get_by_id(product.id, include_deleted=True)  # type: ignore
 
     async def update(self, product: Product) -> Product:
         await self.session.commit()
         await self.session.refresh(product)
-        return product
+        return await self.get_by_id(product.id, include_deleted=True)  # type: ignore
 
     async def soft_delete(self, product: Product) -> Product:
         # Desativa e oculta da lista ativa, preservando o histórico físico
@@ -48,4 +49,4 @@ class ProductRepository:
         product.is_available = False
         await self.session.commit()
         await self.session.refresh(product)
-        return product
+        return await self.get_by_id(product.id, include_deleted=True)  # type: ignore

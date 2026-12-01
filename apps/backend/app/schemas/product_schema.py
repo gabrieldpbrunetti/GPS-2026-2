@@ -1,6 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 from pydantic import BaseModel, Field, field_validator, ConfigDict
+from apps.backend.app.schemas.modifier_schema import ModifierResponse
 
 class ProductBase(BaseModel):
     name: str = Field(..., min_length=2, max_length=120, description="Nome do produto")
@@ -19,6 +20,7 @@ class ProductBase(BaseModel):
 
 class ProductCreate(ProductBase):
     category_id: int | None = Field(None, description="ID da categoria. Se omitido, usa a categoria de demonstração padrão.")
+    modifier_ids: list[int] = Field(default_factory=list, description="Lista de IDs de adicionais associados")
 
 class ProductUpdate(BaseModel):
     name: str | None = Field(None, min_length=2, max_length=120)
@@ -27,6 +29,7 @@ class ProductUpdate(BaseModel):
     base_price: Decimal | None = Field(None, gt=0, le=99999.99)
     is_available: bool | None = None
     category_id: int | None = None
+    modifier_ids: list[int] | None = None
 
     @field_validator("name")
     @classmethod
@@ -48,5 +51,6 @@ class ProductResponse(ProductBase):
     display_order: int
     created_at: datetime
     updated_at: datetime
+    modifiers: list[ModifierResponse] = []
 
     model_config = ConfigDict(from_attributes=True)

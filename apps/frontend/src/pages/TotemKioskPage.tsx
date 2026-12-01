@@ -14,6 +14,14 @@ import {
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogDescription,
+  DialogFooter,
+} from "@/components/ui/dialog";
 import { formatCurrency } from "@/lib/utils";
 import { TotemCategoryCatalog, TotemProduct } from "../types/product";
 import { fetchTotemCatalog } from "../services/api";
@@ -25,6 +33,7 @@ export const TotemKioskPage: React.FC = () => {
   const [error, setError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<Date>(new Date());
   const [selectedProductFeedback, setSelectedProductFeedback] = useState<string | null>(null);
+  const [detailProduct, setDetailProduct] = useState<TotemProduct | null>(null);
 
   const loadTotemCatalog = useCallback(async () => {
     try {
@@ -58,6 +67,7 @@ export const TotemKioskPage: React.FC = () => {
 
   const handleSelectProduct = (product: TotemProduct) => {
     if (!product.is_available) return;
+    setDetailProduct(product);
     setSelectedProductFeedback(product.name);
     setTimeout(() => setSelectedProductFeedback(null), 3000);
   };
@@ -343,6 +353,93 @@ export const TotemKioskPage: React.FC = () => {
           </div>
         </footer>
       </div>
+
+      {/* MODAL DE DETALHE DO PRODUTO E ADICIONAIS (TF-03) */}
+      <Dialog open={!!detailProduct} onOpenChange={(open) => !open && setDetailProduct(null)}>
+        <DialogContent className="max-w-md bg-white border-slate-200 rounded-3xl p-0 overflow-hidden shadow-2xl">
+          {detailProduct && (
+            <>
+              <div className="relative h-48 w-full bg-slate-100">
+                {detailProduct.image_url ? (
+                  <img
+                    src={detailProduct.image_url}
+                    alt={detailProduct.name}
+                    className="h-full w-full object-cover"
+                  />
+                ) : (
+                  <div className="h-full w-full flex items-center justify-center bg-rose-50 text-rose-300">
+                    <UtensilsCrossed className="h-16 w-16" />
+                  </div>
+                )}
+              </div>
+
+              <div className="p-6 space-y-4">
+                <DialogHeader>
+                  <div className="flex items-start justify-between gap-2">
+                    <DialogTitle className="text-xl font-black text-slate-900">
+                      {detailProduct.name}
+                    </DialogTitle>
+                    <span className="text-lg font-black text-rose-600 shrink-0">
+                      {formatCurrency(detailProduct.base_price)}
+                    </span>
+                  </div>
+                  <DialogDescription className="text-slate-600 text-sm text-left pt-1">
+                    {detailProduct.description || "Item preparado com ingredientes selecionados."}
+                  </DialogDescription>
+                </DialogHeader>
+
+                <div className="border-t border-slate-200 pt-3">
+                  <p className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">
+                    Adicionais disponíveis
+                  </p>
+                  {detailProduct.modifiers.length === 0 ? (
+                    <p className="text-xs text-slate-400 italic">
+                      Este item não possui adicionais configurados.
+                    </p>
+                  ) : (
+                    <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
+                      {detailProduct.modifiers.map((mod) => (
+                        <div
+                          key={mod.id}
+                          className={`flex items-center justify-between p-3 rounded-xl border text-sm ${
+                            mod.is_available
+                              ? "bg-slate-50 border-slate-200 text-slate-800"
+                              : "bg-slate-100/70 border-slate-200 text-slate-400 opacity-75"
+                          }`}
+                        >
+                          <div>
+                            <p className="font-semibold">{mod.name}</p>
+                            <p className="text-[11px] text-slate-500">{mod.group_name}</p>
+                          </div>
+                          <div className="flex items-center space-x-2">
+                            <span className="font-bold text-xs">
+                              + {formatCurrency(mod.price)}
+                            </span>
+                            {!mod.is_available && (
+                              <Badge variant="unavailable" className="text-[10px]">
+                                Esgotado
+                              </Badge>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <DialogFooter className="pt-2">
+                  <Button
+                    onClick={() => setDetailProduct(null)}
+                    className="w-full h-12 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-2xl"
+                  >
+                    Fechar Detalhes
+                  </Button>
+                </DialogFooter>
+              </div>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };
